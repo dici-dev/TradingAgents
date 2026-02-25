@@ -1,6 +1,20 @@
 from typing import Annotated
 
 # Import from vendor-specific modules
+from .twelvedata import (
+  TwelveDataRateLimitError,
+  TwelveDataTransientError,
+  get_stock as get_twelvedata_stock,
+  get_indicator as get_twelvedata_indicator,
+  get_fundamentals as get_twelvedata_fundamentals,
+  get_balance_sheet as get_twelvedata_balance_sheet,
+  get_cashflow as get_twelvedata_cashflow,
+  get_income_statement as get_twelvedata_income_statement,
+  get_insider_transactions as get_twelvedata_insider_transactions,
+  get_news as get_twelvedata_news,
+  get_global_news as get_twelvedata_global_news,
+)
+
 from .y_finance import (
     get_YFin_data_online,
     get_stock_stats_indicators_window,
@@ -61,6 +75,7 @@ TOOLS_CATEGORIES = {
 }
 
 VENDOR_LIST = [
+    "twelvedata",
     "yfinance",
     "alpha_vantage",
 ]
@@ -69,41 +84,50 @@ VENDOR_LIST = [
 VENDOR_METHODS = {
     # core_stock_apis
     "get_stock_data": {
+        "twelvedata": get_twelvedata_stock,
         "alpha_vantage": get_alpha_vantage_stock,
         "yfinance": get_YFin_data_online,
     },
     # technical_indicators
     "get_indicators": {
+        "twelvedata": get_twelvedata_indicator,
         "alpha_vantage": get_alpha_vantage_indicator,
         "yfinance": get_stock_stats_indicators_window,
     },
     # fundamental_data
     "get_fundamentals": {
+        "twelvedata": get_twelvedata_fundamentals,
         "alpha_vantage": get_alpha_vantage_fundamentals,
         "yfinance": get_yfinance_fundamentals,
     },
     "get_balance_sheet": {
+        "twelvedata": get_twelvedata_balance_sheet,
         "alpha_vantage": get_alpha_vantage_balance_sheet,
         "yfinance": get_yfinance_balance_sheet,
     },
     "get_cashflow": {
+        "twelvedata": get_twelvedata_cashflow,
         "alpha_vantage": get_alpha_vantage_cashflow,
         "yfinance": get_yfinance_cashflow,
     },
     "get_income_statement": {
+        "twelvedata": get_twelvedata_income_statement,
         "alpha_vantage": get_alpha_vantage_income_statement,
         "yfinance": get_yfinance_income_statement,
     },
     # news_data
     "get_news": {
+        "twelvedata": get_twelvedata_news,
         "alpha_vantage": get_alpha_vantage_news,
         "yfinance": get_news_yfinance,
     },
     "get_global_news": {
+        "twelvedata": get_twelvedata_global_news,
         "yfinance": get_global_news_yfinance,
         "alpha_vantage": get_alpha_vantage_global_news,
     },
     "get_insider_transactions": {
+        "twelvedata": get_twelvedata_insider_transactions,
         "alpha_vantage": get_alpha_vantage_insider_transactions,
         "yfinance": get_yfinance_insider_transactions,
     },
@@ -116,7 +140,7 @@ def get_category_for_method(method: str) -> str:
             return category
     raise ValueError(f"Method '{method}' not found in any category")
 
-def get_vendor(category: str, method: str = None) -> str:
+def get_vendor(category: str, method: str = '') -> str:
     """Get the configured vendor for a data category or specific tool method.
     Tool-level configuration takes precedence over category-level.
     """
@@ -156,7 +180,11 @@ def route_to_vendor(method: str, *args, **kwargs):
 
         try:
             return impl_func(*args, **kwargs)
-        except AlphaVantageRateLimitError:
-            continue  # Only rate limits trigger fallback
+        except (AlphaVantageRateLimitError, TwelveDataRateLimitError, TwelveDataTransientError):
+            continue
+        # try:
+        #     return impl_func(*args, **kwargs)
+        # except AlphaVantageRateLimitError:
+        #     continue  # Only rate limits trigger fallback
 
     raise RuntimeError(f"No available vendor for '{method}'")

@@ -22,9 +22,14 @@ def set_config(config: Dict):
 
 def get_config() -> Dict:
     """Get the current configuration."""
+    # if _config is None:
+    #     initialize_config()
+    # return _config.copy()
     if _config is None:
         initialize_config()
+    assert _config is not None
     return _config.copy()
+
 
 
 # Initialize with default config

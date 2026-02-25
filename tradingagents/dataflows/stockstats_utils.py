@@ -47,6 +47,7 @@ class StockstatsUtils:
                 progress=False,
                 auto_adjust=True,
             )
+            assert data is not None
             data = data.reset_index()
             data.to_csv(data_file, index=False)
 
